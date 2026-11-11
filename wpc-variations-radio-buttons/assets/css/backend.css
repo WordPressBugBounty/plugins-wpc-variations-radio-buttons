@@ -17,6 +17,7 @@
 /* === Settings Wrap === */
 .woovr-settings-wrap {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    width: 90%;
     max-width: 960px;
     margin: 20px auto;
     color: var(--wpc-text);
