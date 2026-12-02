@@ -8,17 +8,17 @@ Author URI: https://wpclever.net
 Text Domain: wpc-variations-radio-buttons
 Domain Path: /languages/
 Requires Plugins: woocommerce
-Version: 3.9.2
+Version: 3.9.3
 Requires at least: 5.9
 WC requires at least: 3.0
-WC tested up to: 11.2
+WC tested up to: 11.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOVR_VERSION' ) && define( 'WOOVR_VERSION', '3.9.2' );
+! defined( 'WOOVR_VERSION' ) && define( 'WOOVR_VERSION', '3.9.3' );
 ! defined( 'WOOVR_LITE' ) && define( 'WOOVR_LITE', __FILE__ );
 ! defined( 'WOOVR_FILE' ) && define( 'WOOVR_FILE', __FILE__ );
 ! defined( 'WOOVR_URI' ) && define( 'WOOVR_URI', plugin_dir_url( __FILE__ ) );

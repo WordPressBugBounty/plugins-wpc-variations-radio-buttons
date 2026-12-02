@@ -13,7 +13,7 @@
         var _this = $(this);
         var _variations = _this.closest('.woovr-variations');
         var _click = parseInt(_variations.attr('data-click'));
-        var _variations_form = _this.closest('.variations_form');
+        var _variations_form = _this.closest('.wpc_variations_form, .variations_form');
 
         woovr_do_select(_this, _variations, _variations_form, _click);
 
@@ -25,7 +25,7 @@
         var _this = $(this);
         var _variations = _this.closest('.woovr-variations');
         var _click = parseInt(_variations.attr('data-click'));
-        var _variations_form = _this.closest('.variations_form');
+        var _variations_form = _this.closest('.wpc_variations_form, .variations_form');
         var _selected = $('option:selected', this);
 
         woovr_do_select(_selected, _variations, _variations_form, _click);
@@ -40,34 +40,49 @@
     });
 
     $(document).on('found_variation', function (e, t) {
-        var variation_id = t['variation_id'];
-        var $variations_default = $(e['target']).find('.woovr-variations-default');
-        var $variations_select = $(e['target']).find('.woovr-variations-select');
-        var $variations_select2 = $(e['target']).find('.woovr-variations-select2');
-        var $variations_ddslick = $(e['target']).find('.woovr-variations-ddslick');
+        var $target = $(e['target']);
 
-        if ($variations_default.length && !$variations_default.closest('.wpc_variations_form').length) {
-            // radio
+        if ($target.closest('.wpc_variations_form').length) {
+            return;
+        }
+
+        var variation_id = t['variation_id'];
+        var $variations_default = $target.find('.woovr-variations-default, .woovr-variations[class*="woovr-variations-grid"]').filter(function () {
+            return !$(this).closest('.wpc_variations_form').length;
+        });
+        var $variations_select = $target.find('.woovr-variations-select').filter(function () {
+            return !$(this).closest('.wpc_variations_form').length;
+        });
+        var $variations_select2 = $target.find('.woovr-variations-select2').filter(function () {
+            return !$(this).closest('.wpc_variations_form').length;
+        });
+        var $variations_ddslick = $target.find('.woovr-variations-ddslick').filter(function () {
+            return !$(this).closest('.wpc_variations_form').length;
+        });
+
+        if ($variations_default.length) {
+            // radio / grid
             if (parseInt($variations_default.attr('data-click')) < 1) {
-                $variations_default.find('.woovr-variation-radio[data-id="' + variation_id + '"] input[type="radio"]').prop('checked', true);
+                $variations_default.find('.woovr-variation-radio').removeClass('woovr-variation-active');
+                $variations_default.find('.woovr-variation-radio[data-id="' + variation_id + '"]').addClass('woovr-variation-active').find('input[type="radio"]').prop('checked', true);
             }
         }
 
-        if ($variations_select.length && !$variations_select.closest('.wpc_variations_form').length) {
+        if ($variations_select.length) {
             // select
             if (parseInt($variations_select.attr('data-click')) < 1) {
                 $variations_select.find('.woovr-variation-select').val(variation_id).trigger('change');
             }
         }
 
-        if ($variations_select2.length && !$variations_select2.closest('.wpc_variations_form').length) {
+        if ($variations_select2.length) {
             // select2
             if (parseInt($variations_select2.attr('data-click')) < 1) {
                 $variations_select2.find('.woovr-variation-select').val(variation_id).trigger('change');
             }
         }
 
-        if ($variations_ddslick.length && !$variations_ddslick.closest('.wpc_variations_form').length) {
+        if ($variations_ddslick.length) {
             // ddslick
             if (parseInt($variations_ddslick.attr('data-click')) < 1) {
                 var variation_index = $variations_ddslick.find('li:has(.dd-option-value[value="' + variation_id + '"])').index();
@@ -83,51 +98,64 @@
     });
 })(jQuery);
 
-function woovr_init() {
-    jQuery('.woovr-variations').each(function () {
+function woovr_init($container) {
+    var $scope = $container ? jQuery($container) : jQuery(document);
+
+    $scope.find('.woovr-variations').each(function () {
         var _variations = jQuery(this);
-        var _variations_form = jQuery(this).closest('.variations_form');
+
+        if (_variations.hasClass('woovr-variations-initialized')) {
+            return;
+        }
+
+        var _variations_form = _variations.closest('.wpc_variations_form, .variations_form');
         var _select = _variations.find('select');
 
         if (_variations.hasClass('woovr-variations-ddslick')) {
-            _select.ddslick({
-                width: '100%', onSelected: function (data) {
-                    var _click = parseInt(_variations.attr('data-click'));
-                    var _selected = jQuery(data.original[0].children[data.selectedIndex]);
+            if (!_variations.hasClass('woovr-variations-ddslick-initialized')) {
+                _select.ddslick({
+                    width: '100%', onSelected: function (data) {
+                        var _click = parseInt(_variations.attr('data-click'));
+                        var _selected = jQuery(data.original[0].children[data.selectedIndex]);
 
-                    if (!_variations.hasClass('woovr-variations-ddslick-checked-desc')) {
-                        _variations.find('.dd-selected, .dd-option').each(function () {
-                            if (!jQuery(this).find('.dd-desc').length) {
-                                jQuery(this).addClass('dd-option-without-desc');
-                            } else {
-                                jQuery(this).removeClass('dd-option-without-desc');
-                            }
-                        });
+                        if (!_variations.hasClass('woovr-variations-ddslick-checked-desc')) {
+                            _variations.find('.dd-selected, .dd-option').each(function () {
+                                if (!jQuery(this).find('.dd-desc').length) {
+                                    jQuery(this).addClass('dd-option-without-desc');
+                                } else {
+                                    jQuery(this).removeClass('dd-option-without-desc');
+                                }
+                            });
 
-                        _variations.addClass('woovr-variations-ddslick-checked-desc');
-                    }
+                            _variations.addClass('woovr-variations-ddslick-checked-desc');
+                        }
 
-                    woovr_do_select(_selected, _variations, _variations_form, _click);
-                },
-            });
-            _variations.addClass('woovr-variations-ddslick-initialized');
+                        woovr_do_select(_selected, _variations, _variations_form, _click);
+                    },
+                });
+                _variations.addClass('woovr-variations-ddslick-initialized');
+            }
         } else if (_variations.hasClass('woovr-variations-select2')) {
-            _select.select2({
-                templateResult: woovr_select2_state,
-                width: '100%',
-                containerCssClass: 'wpc-select2-container',
-                dropdownCssClass: 'wpc-select2-dropdown',
-            });
+            if (!_select.hasClass('select2-hidden-accessible')) {
+                _select.select2({
+                    templateResult: woovr_select2_state,
+                    width: '100%',
+                    containerCssClass: 'wpc-select2-container',
+                    dropdownCssClass: 'wpc-select2-dropdown',
+                });
+            }
             _select.trigger('change');
         } else if (_variations.hasClass('woovr-variations-select')) {
             _select.trigger('change');
-        } else if (_variations.hasClass('woovr-variations-default')) {
+        } else if (_variations.hasClass('woovr-variations-default') || _variations.is('[class*="woovr-variations-grid"]')) {
             _variations.find('input[type="radio"]').each(function () {
                 if (jQuery(this).is(':checked')) {
                     jQuery(this).trigger('click');
                 }
             });
         }
+
+        _variations.addClass('woovr-variations-initialized');
     });
 }
 
