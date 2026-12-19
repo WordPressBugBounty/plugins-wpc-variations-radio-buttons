@@ -8,17 +8,17 @@ Author URI: https://wpclever.net
 Text Domain: wpc-variations-radio-buttons
 Domain Path: /languages/
 Requires Plugins: woocommerce
-Version: 3.9.3
+Version: 3.9.4
 Requires at least: 5.9
 WC requires at least: 3.0
-WC tested up to: 11.3
+WC tested up to: 11.4
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOVR_VERSION' ) && define( 'WOOVR_VERSION', '3.9.3' );
+! defined( 'WOOVR_VERSION' ) && define( 'WOOVR_VERSION', '3.9.4' );
 ! defined( 'WOOVR_LITE' ) && define( 'WOOVR_LITE', __FILE__ );
 ! defined( 'WOOVR_FILE' ) && define( 'WOOVR_FILE', __FILE__ );
 ! defined( 'WOOVR_URI' ) && define( 'WOOVR_URI', plugin_dir_url( __FILE__ ) );
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 ! defined( 'WOOVR_SUPPORT' ) && define( 'WOOVR_SUPPORT', 'https://wpclever.net/support/?utm_source=support&utm_medium=woovr&utm_campaign=wporg' );
 ! defined( 'WOOVR_REVIEWS' ) && define( 'WOOVR_REVIEWS', 'https://wordpress.org/support/plugin/wpc-variations-radio-buttons/reviews/' );
 ! defined( 'WOOVR_CHANGELOG' ) && define( 'WOOVR_CHANGELOG', 'https://wordpress.org/plugins/wpc-variations-radio-buttons/#developers' );
-! defined( 'WOOVR_DISCUSSION' ) && define( 'WOOVR_DISCUSSION', 'https://wordpress.org/support/plugin/wpc-variations-radio-buttons' );
+! defined( 'WOOVR_DISCUSSION' ) && define( 'WOOVR_DISCUSSION', 'https://wordpress.org/support/plugin/wpc-variations-radio-buttons/' );
 
 // WPC Core
 require_once __DIR__ . '/includes/wpc-core/wpc-core.php';
@@ -283,12 +283,11 @@ if ( ! class_exists( 'WPClever_Woovr' ) ) {
 				// get default from URL
 				$df_request = [];
 
-				if ( isset( $_REQUEST ) ) {
-					foreach ( wp_unslash( $_REQUEST ) as $rk => $rv ) {
-						if ( strpos( $rk, 'attribute_' ) === 0 ) {
-							$k_a                = 'attribute_' . str_replace( 'attribute_', '', $rk );
-							$df_request[ $k_a ] = wc_clean( stripslashes( urldecode( $rv ) ) );
-						}
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading public variation attributes from URL.
+				foreach ( wp_unslash( $_REQUEST ?? [] ) as $rk => $rv ) {
+					if ( is_string( $rk ) && is_scalar( $rv ) && ( strpos( $rk, 'attribute_' ) === 0 ) ) {
+						$k_a                = 'attribute_' . sanitize_text_field( str_replace( 'attribute_', '', $rk ) );
+						$df_request[ $k_a ] = wc_clean( stripslashes( urldecode( (string) $rv ) ) );
 					}
 				}
 

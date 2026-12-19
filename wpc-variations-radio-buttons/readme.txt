@@ -2,10 +2,10 @@
 Contributors: wpclever
 Donate link: https://wpclever.net
 Tags: woocommerce, wpc, radio buttons, variation
-Tested up to: 7.1
-Stable tag: 3.9.3
+Tested up to: 7.2
+Stable tag: 3.9.4
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 WPC Variations Radio Buttons will replace dropdown select with radio buttons for the buyer easier in selecting the variations.
 
@@ -47,6 +47,10 @@ Please try other plugins from us:
 4. Go to WPClever > Variations Radio Buttons to change settings
 
 == Changelog ==
+
+= 3.9.4 =
+* Fixed: Re-initialization loop and compatibility issue with WPC Frequently Bought Together on variable products
+* Updated: Compatible with WP 7.2 & Woo 11.4
 
 = 3.9.3 =
 * Fixed: Selector initialization and compatibility with WPC plugins on variable products
